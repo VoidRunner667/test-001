@@ -1,34 +1,61 @@
 import random
 import string
 
-def vygenerovat_heslo():
-    print("---GENERATOR HESLEl---")
+# Funkce pro vytvoření bezpečného hesla podle zadané délky
+def vygenerovat_heslo(delka):
+    # Definice sad znaků pomocí knihovny string
+    male_pismena = string.ascii_lowercase      # a-z
+    velke_pismena = string.ascii_uppercase     # A-Z
+    cisla = string.digits                      # 0-9
+    specialni_znaky = string.punctuation       # !@#$%^&* apod.
 
-    #Ošetření, aby uýivatel zadal opravdu číslo
-    try:
-        delka_hesla = int(input("Zadejte délku hesla: "))
-    except ValueError:
-        print("Zadejte prosím číslo.")
-        return
+    # Zajištění, že heslo bude obsahovat od každého typu alespoň jeden znak
+    povinne_znaky = [
+        random.choice(male_pismena),
+        random.choice(velke_pismena),
+        random.choice(cisla),
+        random.choice(specialni_znaky)
+    ]
 
-    if delka_hesla < 8:
-        print("Heslo musí být alespoň 8 znaků dlouhé.")
-        return
+    # Spojení všech znaků dohromady pro doplnění zbytku hesla
+    vsechny_znaky = male_pismena + velke_pismena + cisla + specialni_znaky
+    
+    # Výpočet, kolik znaků ještě chybí do požadované délky
+    zbytek_delky = delka - len(povinne_znaky)
+    
+    # Náhodný výběr zbývajících znaků pomocí cyklu v seznamu (list comprehension)
+    zbytek_hesla = [random.choice(vsechny_znaky) for _ in range(zbytek_delky)]
 
-    #Definice znaků, ze kterych se bude heslo skládat
-male_pismena = string.ascii_lowercase
-velka_pismena = string.ascii_uppercase
-cisla = string.digits
-specialni_znaky = string.punctuation
-vsechny_znaky = male_pismena + velka_pismena + cisla + specialni_znaky
+    # Spojení povinných a zbývajících znaků do jednoho seznamu
+    celkovy_seznam = povinne_znaky + zbytek_hesla
+    
+    # Náhodné zamíchání pořadí znaků v seznamu, aby nebylo předvídatelné
+    random.shuffle(celkovy_seznam)
 
-#pro jistotu zajistíme, že heslo bude obsahovat alespoň jeden znak z každé kategorie
-random_znaky = [
-    random.choice(male_pismena),
-    random.choice(velka_pismena),
-    random.choice(cisla),
-    random.choice(specialni_znaky)
-]
-# Zbytek hesla do požadované délky doplníme náhodně ze všech znaků dohromady
-vsechny_znaky = male_pismena + velka_pismena + cisla + specialni_znaky
-zbytek_delky = delka - len(povinne_znaky)
+    # Spojení znaků ze seznamu do výsledného textového řetězce
+    return "".join(celkovy_seznam)
+
+# Hlavní část programu (uživatelské rozhraní v konzoli)
+def main():
+    print("--- GENERÁTOR NÁHODNÝCH HESEL ---")
+    
+    # Smyčka zajišťuje, že se program zeptá znovu, pokud uživatel zadá nesmysl
+    while True:
+        # Blok try-except chrání program před pádem při zadání textu místo čísla
+        try:
+            delka = int(input("Zadej požadovanou délku hesla (minimálně 8): "))
+            
+            # Podmínka kontroluje minimální bezpečnou délku hesla
+            if delka < 4:
+                print("Chyba: Heslo musí mít alespoň 4 znaky. Zkus to znovu.")
+            else:
+                # Zavolání funkce pro vygenerování hesla a výpis výsledku
+                nove_heslo = vygenerovat_heslo(delka)
+                print(f"\nTvé vygenerované heslo je: {nove_heslo}")
+                break  # Ukončení smyčky po úspěšném vygenerování
+                
+        except ValueError:
+            print("Chyba: Musíš zadat celé číslo!")
+
+# Spuštění hlavního programu
+vygenerovat_heslo = main()
