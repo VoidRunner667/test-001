@@ -1,4 +1,4 @@
-import PYGAME
+import Moje_prace.Pygame.PYGAME as PYGAME
 
 # Nastavení hry
 SIRKA = 600
